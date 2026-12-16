@@ -171,9 +171,14 @@ flowchart LR
 
 ## Adaptive Recovery Engine
 
-FocusTrail represents tasks as a versioned hierarchy. When you request a new plan, the engine proposes up to five changes based on available time, deadlines, and tasks you mark as essential. It checks the plan version and protects completed tasks before applying changes you approve. A snapshot lets you undo the update. If model inference fails, deterministic rules generate the proposal.
+When a plan becomes infeasible, FocusTrail generates incremental adjustments to a **versioned task hierarchy** using the active task, available time, deadline, and must-keep constraints. The engine separates model-generated proposals from deterministic validation and state updates.
 
-[Implementation](server/replan.js) · [Tests](tests/replan.test.js)
+- **Bounded proposal generation** — Gemma generates up to five structured operations (`update`, `defer`, `insert`), preserving the existing task hierarchy wherever possible.
+- **Constraint-aware validation** — The engine validates operation types, target IDs, and plan versions, rejects changes to completed tasks and deferrals of must-keep tasks, and independently recomputes feasibility from the proposed changes.
+- **Reversible state transitions** — User-approved changes increment `planVersion` and preserve a pre-change snapshot in local recovery history for undo.
+- **Deterministic fallback** — When inference fails, rule-based shortening and deferral generate an alternative proposal and report when the remaining constraints cannot be satisfied.
+
+[Proposal Generation](server/replan.js) · [Validation & Undo](src/utils/replan.js) · [Automated Tests](tests/replan.test.js)
 
 ---
 
