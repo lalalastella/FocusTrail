@@ -290,10 +290,7 @@ Go to `http://localhost:5173`, open the **Monitor** panel, and toggle **Active M
 
 Live Web Demo: **https://focus-trail.vercel.app/**
 
-ADTI attention-personality experience:
-
-- China: **https://focustrail-adti.coze.site/**
-- Overseas: **https://focustrail-adti.jyxsju.chatgpt.site/**
+[Explore ADTI in English or Chinese](https://focustrail-adti.jyxsju.chatgpt.site/)
 
 The public Web Demo deploys the existing Express API as a Vercel Function. In
 production, when `VITE_API_BASE` is not configured, the frontend calls the
