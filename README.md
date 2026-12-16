@@ -2,7 +2,7 @@
 
 # FocusTrail
 
-**A local-first AI productivity and adaptive workflow recovery system.**
+**An ADHD-friendly, local-first AI productivity and adaptive workflow recovery system.**
 
 Break any task into steps → monitor real-time desktop activity with context-sensitive Gemma 4 classification → recover when plans change.
 
