@@ -169,6 +169,17 @@ flowchart LR
     class LOCAL,JSON data;
 ```
 
+## Local-First Inference & Privacy
+
+The same YouTube video can be relevant to a research task and distracting during a writing session. FocusTrail uses the active task to interpret desktop activity while limiting what reaches the model.
+
+- **Context-aware monitoring** — The opt-in macOS or Windows agent reports the foreground app, window title, and browser domain when available. The hosted demo cannot read desktop activity.
+- **Pre-inference filtering** — Each session snapshots local privacy rules. The backend skips events matching blocked apps, domains, or keywords before classification.
+- **Local Gemma 4 inference** — Rules handle clear cases. For ambiguous activity, the classifier tries Gemma 4 through Ollama with the active task as context.
+- **Cloud fallback and visibility** — If Ollama is unavailable or fails, a configured `GOOGLE_API_KEY` allows Google AI Studio to receive the task context and activity details that passed filtering. For local-only inference, use a local Ollama endpoint and leave the key unset. The Monitor panel shows provider status and a cloud-call counter.
+
+[Privacy Filter](server/monitor/privacy.js) · [Activity Classifier](server/monitor/classifier.js) · [Inference Router](server/gemmaProvider.js)
+
 ## Adaptive Recovery Engine
 
 When a plan becomes infeasible, FocusTrail generates incremental adjustments to a **versioned task hierarchy** using the active task, available time, deadline, and must-keep constraints. The engine separates model-generated proposals from deterministic validation and state updates.
