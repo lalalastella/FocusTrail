@@ -420,6 +420,9 @@ The backend runs on `http://localhost:8787`.
 
 ## Project structure
 
+<details>
+<summary>Expand project structure</summary>
+
 ```
 FocusTrail/
 ├── scripts/
@@ -452,6 +455,8 @@ FocusTrail/
         ├── replan.js               # Version checking, proposals and undo records
         └── storage.js              # localStorage loaders
 ```
+
+</details>
 
 ---
 
