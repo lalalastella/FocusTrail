@@ -6,9 +6,7 @@
 
 Break any task into steps → monitor real-time desktop activity with context-sensitive Gemma 4 classification → recover when plans change.
 
-**Founder & Software Engineer:** Stella (Yuxuan) Jiang  
-**Recognition:** UCI Startup Fund · Top 5 of 50 Projects, Alibaba OPC  
-**[Live Web Demo on Vercel](https://focus-trail.vercel.app/)** · [ADTI Assessment](https://focustrail-adti.jyxsju.chatgpt.site/)
+**[Live Web Demo ↗](https://focus-trail.vercel.app/) · [ADTI Assessment ↓](#design-motivation--adti)**
 
 ![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=white&style=flat-square)
 ![Vite](https://img.shields.io/badge/Vite-7.3-646CFF?logo=vite&logoColor=white&style=flat-square)
@@ -16,6 +14,8 @@ Break any task into steps → monitor real-time desktop activity with context-se
 ![Desktop Monitor](https://img.shields.io/badge/Monitor-macOS%20%7C%20Windows-0F172A?style=flat-square)
 ![Gemma](https://img.shields.io/badge/AI-Gemma_4_E2B-4285F4?logo=google&logoColor=white&style=flat-square)
 ![Local](https://img.shields.io/badge/Inference-Local_First-16A34A?style=flat-square)
+
+<sub>Founder &amp; Software Engineer: Stella (Yuxuan) Jiang<br/>Recognition: UCI Startup Fund · Top 5 of 50 Projects, Alibaba OPC</sub>
 
 </div>
 
@@ -26,6 +26,8 @@ Break any task into steps → monitor real-time desktop activity with context-se
 ## Design Motivation & ADTI
 
 Inspired by executive functioning challenges commonly associated with ADHD, FocusTrail supports task initiation, attention regulation, and recovery from interruptions. I designed **ADTI**, a four-dimensional attention-style assessment spanning Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. ADTI maps scores to 16 attention styles, each represented by a character. These characters shape how Focus Companion invites users to return to a task or revise their plan without judgment. ADTI is an exploratory product framework, not a clinical diagnostic tool.
+
+**[Take the ADTI Assessment ↗](https://focustrail-adti.jyxsju.chatgpt.site/)**
 
 <p align="center">
   <img src="public/screenshots/adti.png" width="760" alt="ADTI four-dimensional attention assessment and FBDR Rocket Dandelion persona"/>
