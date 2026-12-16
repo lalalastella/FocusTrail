@@ -25,9 +25,7 @@ Break any task into steps → monitor real-time desktop activity with context-se
 
 ## Design Motivation & ADTI
 
-Inspired by executive functioning challenges commonly associated with ADHD, FocusTrail supports task initiation, attention regulation, and recovery from interruptions. I designed **ADTI**, a four-dimensional attention-style assessment spanning Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. ADTI maps scores to 16 attention styles, each represented by a character. These characters shape how Focus Companion invites users to return to a task or revise their plan without judgment. ADTI is an exploratory product framework, not a clinical diagnostic tool.
-
-**[Take the ADTI Assessment ↗](https://focustrail-adti.jyxsju.chatgpt.site/)**
+Inspired by executive functioning challenges commonly associated with ADHD, FocusTrail supports task initiation, attention regulation, and recovery from interruptions. I designed the [**ADTI assessment ↗**](https://focustrail-adti.jyxsju.chatgpt.site/) around four dimensions — Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. ADTI maps scores to 16 attention styles, each represented by a character. These characters shape how Focus Companion invites users to return to a task or revise their plan without judgment. ADTI is an exploratory product framework, not a clinical diagnostic tool.
 
 <p align="center">
   <img src="public/screenshots/adti.png" width="760" alt="ADTI four-dimensional attention assessment and FBDR Rocket Dandelion persona"/>
