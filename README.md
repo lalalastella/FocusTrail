@@ -2,9 +2,13 @@
 
 # FocusTrail
 
-**Local-first Gemma 4 learning coach for deep work.**
+**A local-first AI productivity and adaptive workflow recovery system.**
 
-Break any task into steps → monitor your real-time activity with context-sensitive Gemma classification → see exactly where your time goes.
+Break any task into steps → monitor real-time desktop activity with context-sensitive Gemma 4 classification → recover when plans change.
+
+**Founder & Software Engineer:** Stella (Yuxuan) Jiang  
+**Recognition:** UCI Startup Fund · Top 5 of 50 Projects, Alibaba OPC  
+**[Live Web Demo on Vercel](https://focus-trail.vercel.app/)** · [ADTI Assessment](https://focustrail-adti.jyxsju.chatgpt.site/)
 
 ![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=white&style=flat-square)
 ![Vite](https://img.shields.io/badge/Vite-7.3-646CFF?logo=vite&logoColor=white&style=flat-square)
@@ -17,19 +21,31 @@ Break any task into steps → monitor your real-time activity with context-sensi
 
 ---
 
+> **Web demo** · Try task breakdown, Focus Mode and adaptive recovery in your browser. FELR alerts are simulated. Live desktop monitoring requires the local macOS or Windows agent.
+
+## Design Motivation & ADTI
+
+Inspired by executive functioning challenges commonly associated with ADHD, FocusTrail supports task initiation, attention regulation, and recovery from interruptions. I designed **ADTI**, a four-dimensional attention-style assessment spanning Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. Its score-to-persona mapping produces 16 attention styles; the character identities inform FocusTrail's IP companions and nonjudgmental interaction design. ADTI is an exploratory product framework, not a clinical diagnostic tool.
+
+<p align="center">
+  <img src="public/screenshots/adti.png" width="760" alt="ADTI four-dimensional attention assessment and FBDR Rocket Dandelion persona"/>
+  <br/><sub>ADTI score dimensions and one of 16 attention-style personas (FBDR · Rocket Dandelion).</sub>
+</p>
+
 ## What it does
 
 | Feature | Description |
 |---|---|
 | **Local Gemma Task Breakdown** | Type a goal or upload Word/PDF, screenshots, or handwritten photos; Gemma 4 breaks it into subtasks, each drill-downable into 3 more |
-| **Context-sensitive Focus Sentinel** | macOS/Windows agent reads the active window every 15s; Gemma 4 classifies it as focus or distraction relative to your active task — the same YouTube video can be focus or distraction depending on what you're working on |
-| **PrivacySurface Badge** | Live display of inference provider, cloud-call counter, and local/private status. Sensitive apps (Messages, 1Password, banking) are privacy-filtered before any model call |
-| **Live Stats** | Focus minutes, distraction time, streaks, and peak hours — updated instantly via SSE |
-| **Adaptive Recovery** | When a plan changes or attention drifts, generate a shorter route back to the current goal instead of restarting from zero |
-| **FELR Focus Companion** | A draggable Turning Kite desktop companion surfaces context-sensitive focus/distraction messages and recovery actions without covering the task canvas |
+| **Context-sensitive Focus Sentinel** | macOS/Windows agent samples the active window (2s by default); Gemma 4 classifies it as focus or distraction relative to your active task — the same YouTube video can be focus or distraction depending on what you're working on |
+| **PrivacySurface Badge** | Live display of inference provider, cloud-call counter, and local/private status. Local rules check app names, domains and window-title keywords before activity classification |
+| **Live Stats** | Focus minutes, distraction time, streaks, and peak hours — React listens for `stats.updated` over Server-Sent Events (SSE) at `/api/monitor/stream` |
+| **Adaptive Recovery** | User-reviewed, constraint-aware proposals over a versioned task hierarchy; validated updates/deferments/insertions, completed-task protection, and snapshot-based undo |
+| **FELR Focus Companion** | A draggable Turning Kite companion prototype shows task-aware cues, simulated distraction alerts, and explicit return/recovery actions without covering the task canvas |
 | **Classification Rules** | Edit which apps and domains count as focus or distraction from the Settings panel |
 | **Quick Notes** | Persistent scratchpad beside the task canvas |
 | **Calendar View** | Schedule tasks and browse history by date |
+| **ADTI Attention Styles** | Original four-dimensional assessment with 16 persona outcomes that inform companion characters and interaction design |
 
 ## How FocusTrail works
 
@@ -38,6 +54,7 @@ flowchart LR
     U["User goal / document / image"]
 
     subgraph UI["FocusTrail Experience"]
+        VALIDATE["Proposal Validation<br/>Version · completed-task guards"]
         WEB["React Web App<br/>Task Canvas · Focus Mode"]
         FELR["FELR Focus Companion<br/>Context cues · Recovery actions"]
         STATS["Live Stats<br/>Focus time · Streaks · Peak hours"]
@@ -47,7 +64,7 @@ flowchart LR
         API["Express API"]
         PRIVACY["Privacy Filter<br/>Blocks sensitive app context"]
         SENTINEL["Focus Sentinel<br/>Context-aware classification"]
-        RECOVERY["Adaptive Recovery<br/>Generate a shorter route back"]
+        RECOVERY["Adaptive Recovery<br/>Constraint-aware proposal"]
         SSE["Real-time SSE Stream"]
     end
 
@@ -82,15 +99,17 @@ flowchart LR
     WIN --> CONTEXT
     CONTEXT --> PRIVACY
     PRIVACY --> SENTINEL
-    SENTINEL --> AI
+    SENTINEL -->|"Ollama / Google classification"| AI
     SENTINEL -->|"Focus / Distraction"| SSE
 
     SSE --> WEB
     SSE --> STATS
-    SSE --> FELR
-    FELR -->|"Attention drift"| RECOVERY
+    WEB -.->|"Companion prototype cues"| FELR
+    FELR -->|"User selects recovery"| RECOVERY
+    WEB -->|"My plan changed"| RECOVERY
     RECOVERY --> AI
-    RECOVERY -->|"Shorter path to goal"| WEB
+    RECOVERY --> VALIDATE
+    VALIDATE -->|"User reviews and applies"| WEB
 
     WEB <--> LOCAL
     API <--> JSON
@@ -103,7 +122,7 @@ flowchart LR
     classDef data fill:#fefce8,stroke:#ca8a04,color:#422006;
 
     class U user;
-    class WEB,FELR,STATS experience;
+    class WEB,FELR,STATS,VALIDATE experience;
     class API,PRIVACY,SENTINEL,RECOVERY,SSE core;
     class OLLAMA,TRANSFORMERS,CLOUD,RULES ai;
     class MAC,WIN,CONTEXT desktop;
@@ -114,40 +133,61 @@ flowchart LR
 
 **Home**
 <p align="center">
-  <img src="public/screenshots/home-main.png" width="760" alt="FocusTrail Web Demo home — enter a task or upload a file"/>
-  <br/><sub>Start from one goal, a document, screenshot, or handwritten photo</sub>
+  <img src="public/screenshots/home-main.png" width="760" alt="FocusTrail homepage with four ADTI character companions and multimodal task composer"/>
+  <br/><sub>Start from one goal, a document, screenshot, or handwritten photo, with ADTI-inspired attention-style companions.</sub>
 </p>
 
 **Local Gemma Task Breakdown**
 <p align="center">
   <img src="public/screenshots/breakdown-main.png" width="760" alt="FocusTrail task breakdown into three actionable steps"/>
-  <br/><sub>Turn a broad goal into three actionable steps, then focus or break down any step again</sub>
-</p>
-
-**FELR Turning Kite Focus Companion**
-<p align="center">
-  <img src="public/screenshots/felr-companion.png" width="760" alt="Draggable FELR Turning Kite companion showing a distraction recovery message"/>
-  <br/><sub>Draggable always-on-top companion with focus cues, simulated distraction alerts, and one-click recovery actions</sub>
+  <br/><sub>Turn a broad goal into three actionable steps, then focus or break down any step again.</sub>
 </p>
 
 **Focus Mode**
 <p align="center">
-  <img src="public/screenshots/focus.png" width="760" alt="Focus mode for a single subtask"/>
-  <br/><sub>Isolated single-task execution view with timer and progress</sub>
+  <img src="public/screenshots/focus.png" width="760" alt="Hyper Focus Mode with timer and four task execution controls"/>
+  <br/><sub>Single-task execution with timer, recursive breakdown, regeneration, recovery entry, and completion tracking.</sub>
 </p>
 
-**Activity Monitor & Stats**
+**Activity Monitor & FELR Companion**
 <p align="center">
-  <img src="public/screenshots/monitor.png" width="374" alt="Real-time activity monitor panel"/>
-  <img src="public/screenshots/stats.png" width="374" alt="Focus stats and rewards"/>
-  <br/><sub>Real-time window classification (left) · Daily focus score, streak, and peak hours (right)</sub>
+  <img src="public/screenshots/monitor.png" width="205" alt="Local desktop monitor showing activity events"/>
+  <img src="public/screenshots/felr-companion.png" width="540" alt="FELR Turning Kite showing a simulated distraction alert during a focus session"/>
+  <br/><sub>The macOS or Windows agent supplies live activity (left). FELR simulates an interruption and offers a way back to the task (right).</sub>
 </p>
 
-**Rewards**
+**Adaptive Recovery — Constraint-Aware Replanning**
 <p align="center">
-  <img src="public/screenshots/rewards.png" width="760" alt="Reward milestones"/>
-  <br/><sub>Game-style level progression tied to cumulative focus minutes</sub>
+  <img src="public/screenshots/adaptive-recovery.png" width="760" alt="Recovery constraints at left and validated recovery proposal at right"/>
+  <br/><sub>Provide a disruption, available time, deadline, and must-keep tasks (left); review feasibility, bounded task adjustments, and the next step before applying changes (right). Shown with deterministic local rules.</sub>
 </p>
+
+**Statistics & Rewards**
+<p align="center">
+  <img src="public/screenshots/stats.png" width="374" alt="Daily focus analytics and streaks"/>
+  <img src="public/screenshots/rewards.png" width="374" alt="Reward milestones tied to the weighted focus score"/>
+  <br/><sub>Measured focus time, distractions and streaks (left) · Reward progression and longer-term feedback (right).</sub>
+</p>
+
+---
+
+## Adaptive Recovery — Implementation & Tests
+
+The recovery engine constructs a **versioned task hierarchy snapshot** with the active task, delay, available time, optional deadline, and must-keep task IDs. Its Gemma-assisted or deterministic fallback path returns a **bounded proposal**, not an automatic state mutation.
+
+- **Structured operations:** `update`, `defer`, and `insert`; proposals contain at most five changes.
+- **Proposal validation:** allowed operations/patches, target IDs, plan version, completed-task protection, and eligible next-step checks.
+- **Constraint handling:** must-keep tasks cannot be deferred, and remaining minutes/feasibility are recalculated from proposed changes rather than trusted from model output.
+- **User-controlled state transitions:** proposals are reviewed before application; accepted changes increment `planVersion` and save a pre-change snapshot in local recovery history for undo.
+- **Graceful degradation:** deterministic shortening or deferral provides usable recovery when inference is unavailable or fails.
+
+Run the existing Node test suite covering versioned contexts, nested updates, stale/invalid proposals, completed-task protection, must-keep constraints and feasibility:
+
+```bash
+npm run test:replan
+```
+
+[Recovery engine](server/replan.js) · [Client-side validation and undo](src/utils/replan.js) · [Automated tests](tests/replan.test.js)
 
 ---
 
@@ -155,7 +195,7 @@ flowchart LR
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+ or 22.12+ (Vite 7 compatibility)
 - macOS or Windows (for the activity monitor; the rest works on any OS)
 - **Recommended — Ollama** (local, runs on 8GB RAM): install from [ollama.com](https://ollama.com), then `ollama pull gemma4:e2b`
 - **Alternative — Google AI Studio API key** (cloud dev fallback): set `GOOGLE_API_KEY` in `.env`
@@ -203,6 +243,7 @@ Open `.env` and configure your inference path:
 
 ```env
 PORT=8787
+VITE_API_BASE=http://localhost:8787
 
 # Option A: Ollama (local, recommended)
 GEMMA_OLLAMA_URL=http://localhost:11434
@@ -217,7 +258,9 @@ GEMMA_MODEL_ID=google/gemma-4-E2B-it
 GEMMA_MODEL_DIR=./models/gemma-4-E2B-it
 ```
 
-Inference priority at runtime: **Ollama → Google AI Studio API → local Transformers → deterministic rules fallback**.
+Task generation routes through available providers in order, **Ollama → Google AI Studio API → local Transformers → deterministic rules fallback**.
+
+For local-only inference, leave Google credentials unset. With cloud fallback enabled, task content and activity context that passes the privacy filter may be sent to Google.
 
 The `PrivacySurface` badge in the Monitor panel shows the active provider, whether inference is local, and a live cloud-call counter. In a local-only setup (Ollama), the counter stays at 0.
 
@@ -269,6 +312,15 @@ Optionally set `VITE_API_BASE` to use a separately hosted backend. Never expose
 model credentials through a `VITE_` variable; server-side credentials belong in
 Vercel Environment Variables. Focus monitoring remains a Desktop-only capability
 because a public browser cannot read activity from other applications.
+
+| Capability | Hosted browser demo | Local app + desktop agent |
+|---|---|---|
+| Task decomposition, focus timer, notes, recovery | Available; cloud-backed when configured, otherwise browser fallback | Available with local or configured inference and rules |
+| Real-time OS activity capture and classification | **Not available** | Opt-in macOS/Windows agent required |
+| Monitoring SSE and desktop-linked stats updates | **Not available in serverless demo** | Persistent local Express backend |
+| FELR distraction cues | Simulated prototype | Simulated prototype |
+
+The hosted recovery demo can generate **deterministic** proposals; its output does not by itself demonstrate live Gemma 4 inference.
 
 ---
 
@@ -336,6 +388,7 @@ The backend runs on `http://localhost:8787`.
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/api/breakdown` | Local Gemma task breakdown with deterministic fallback |
+| `POST` | `/api/replan` | Constraint-aware adaptive recovery proposal (model-backed or deterministic fallback) |
 | `GET` | `/api/provider/health` | Local Gemma provider status and cloud-call counter |
 | `GET` | `/api/monitor/provider/health` | Monitor inference provider status (Ollama/API/local) |
 | `GET` | `/api/stats` | Daily focus stats |
@@ -371,6 +424,7 @@ FocusTrail/
 ├── server/
 │   ├── index.js                    # Express entry point
 │   ├── statsStore.js               # Stats helpers and computeStats()
+│   ├── replan.js                  # Constraint-aware recovery proposal generation
 │   └── monitor/
 │       ├── routes.js               # /api/monitor endpoints
 │       ├── agent.js                # Agent process lifecycle
@@ -384,6 +438,7 @@ FocusTrail/
     ├── App.jsx                     # Global state, layout, SSE stats listener
     ├── services/
     │   ├── statsApi.js             # /api/stats fetch wrappers
+    │   ├── replanApi.js            # /api/replan with browser fallback
     │   └── monitorApi.js           # /api/monitor fetch wrappers + SSE
     ├── components/
     │   ├── panels/                 # Monitor, Stats, Calendar, Settings, Notes
@@ -391,6 +446,7 @@ FocusTrail/
     │   └── common/                 # Shared UI primitives
     └── utils/
         ├── taskTree.js             # Tree traversal helpers
+        ├── replan.js               # Version checking, proposals and undo records
         └── storage.js              # localStorage loaders
 ```
 
@@ -419,4 +475,4 @@ Pull requests are welcome. For significant changes, please open an issue first t
 
 ## License
 
-Apache-2.0 © PST Protocol
+Original FocusTrail source code © 2026 **Stella (Yuxuan) Jiang**, under the [Apache License 2.0](LICENSE). Existing third-party copyright and license notices remain applicable; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Third-party models and assets retain their respective terms.
