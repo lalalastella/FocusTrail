@@ -25,7 +25,7 @@ Break any task into steps → monitor real-time desktop activity with context-se
 
 ## Design Motivation & ADTI
 
-Inspired by executive functioning challenges commonly associated with ADHD, FocusTrail supports task initiation, attention regulation, and recovery from interruptions. I designed **ADTI**, a four-dimensional attention-style assessment spanning Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. Its score-to-persona mapping produces 16 attention styles; the character identities inform FocusTrail's IP companions and nonjudgmental interaction design. ADTI is an exploratory product framework, not a clinical diagnostic tool.
+Inspired by executive functioning challenges commonly associated with ADHD, FocusTrail supports task initiation, attention regulation, and recovery from interruptions. I designed **ADTI**, a four-dimensional attention-style assessment spanning Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. ADTI maps scores to 16 attention styles, each represented by a character. These characters shape how Focus Companion invites users to return to a task or revise their plan without judgment. ADTI is an exploratory product framework, not a clinical diagnostic tool.
 
 <p align="center">
   <img src="public/screenshots/adti.png" width="760" alt="ADTI four-dimensional attention assessment and FBDR Rocket Dandelion persona"/>
@@ -41,7 +41,7 @@ Inspired by executive functioning challenges commonly associated with ADHD, Focu
 | **PrivacySurface Badge** | Live display of inference provider, cloud-call counter, and local/private status. Local rules check app names, domains and window-title keywords before activity classification |
 | **Live Stats** | Focus minutes, distraction time, streaks, and peak hours — React listens for `stats.updated` over Server-Sent Events (SSE) at `/api/monitor/stream` |
 | **Adaptive Recovery** | User-reviewed, constraint-aware proposals over a versioned task hierarchy; validated updates/deferments/insertions, completed-task protection, and snapshot-based undo |
-| **Focus Companion** | A draggable, ADTI-inspired companion prototype shows task-aware cues, simulated distraction alerts, and explicit return/recovery actions without covering the task canvas |
+| **Focus Companion** | An ADTI-inspired desktop companion with task-aware cues, simulated distraction alerts, and user-triggered recovery actions |
 | **Classification Rules** | Edit which apps and domains count as focus or distraction from the Settings panel |
 | **Quick Notes** | Persistent scratchpad beside the task canvas |
 | **Calendar View** | Schedule tasks and browse history by date |
@@ -151,8 +151,8 @@ flowchart LR
 
 **Activity Monitor & Focus Companion**
 <p align="center">
-  <img src="public/screenshots/monitor.png" width="149" alt="Local desktop monitor showing activity events"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/felr-companion.png" width="597" alt="FELR Turning Kite showing a simulated distraction alert during a focus session"/>
-  <br/><sub>Activity timeline (left) · FELR (Turning Kite), an ADTI character, offers to resume or replan after a simulated distraction (right).</sub>
+  <img src="public/screenshots/monitor.png" width="149" alt="Local desktop monitor showing activity events"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/felr-companion.png" width="597" alt="Focus Companion showing a simulated alert with Return now and Create recovery plan actions"/>
+  <br/><sub>Activity timeline (left) · Focus Companion featuring FELR (Turning Kite), one of 16 ADTI characters (right).</sub>
 </p>
 
 **Adaptive Recovery — Constraint-Aware Replanning**
