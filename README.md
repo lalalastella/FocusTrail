@@ -25,7 +25,9 @@ Break any task into steps → monitor real-time desktop activity with context-se
 
 ## Design Motivation & ADTI
 
-Inspired by executive functioning challenges commonly associated with ADHD, FocusTrail supports task initiation, attention regulation, and recovery from interruptions. I designed the [**ADTI assessment ↗**](https://focustrail-adti.jyxsju.chatgpt.site/) around four dimensions — Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. ADTI maps scores to 16 attention styles, each represented by a character. These characters shape how Focus Companion invites users to return to a task or revise their plan without judgment. ADTI is an exploratory product framework, not a clinical diagnostic tool.
+FocusTrail is designed around executive functioning challenges commonly associated with ADHD. Task decomposition reduces the friction of getting started, Focus Mode narrows attention to one actionable step, and adaptive recovery helps users resume work after interruptions.
+
+I designed the [**ADTI assessment ↗**](https://focustrail-adti.jyxsju.chatgpt.site/) around four dimensions — Attention Drift, Deadline Drive, Hyperfocus, and Direction Recovery. ADTI maps scores to 16 attention styles, each represented by a character. These characters shape how Focus Companion invites users to return to a task or revise their plan without judgment. ADTI is an exploratory product framework, not a clinical diagnostic tool.
 
 <p align="center">
   <img src="public/screenshots/adti.png" width="760" alt="ADTI four-dimensional attention assessment and FBDR Rocket Dandelion persona"/>
@@ -37,15 +39,15 @@ Inspired by executive functioning challenges commonly associated with ADHD, Focu
 | Feature | Description |
 |---|---|
 | **Local Gemma Task Breakdown** | Type a goal or upload Word/PDF, screenshots, or handwritten photos; Gemma 4 breaks it into subtasks, each drill-downable into 3 more |
+| **Focus Mode** | Work on one subtask at a time with a dedicated timer and controls to break it down further, regenerate steps, replan, or mark it complete |
 | **Context-sensitive Focus Sentinel** | macOS/Windows agent samples the active window (2s by default); Gemma 4 classifies it as focus or distraction relative to your active task — the same YouTube video can be focus or distraction depending on what you're working on |
 | **PrivacySurface Badge** | Live display of inference provider, cloud-call counter, and local/private status. Local rules check app names, domains and window-title keywords before activity classification |
-| **Live Stats** | Focus minutes, distraction time, streaks, and peak hours — React listens for `stats.updated` over Server-Sent Events (SSE) at `/api/monitor/stream` |
+| **Statistics & Rewards** | Track focus minutes, distraction time, streaks, and peak hours. A weighted focus score drives reward milestones. React listens for `stats.updated` over Server-Sent Events (SSE) at `/api/monitor/stream` |
 | **Adaptive Recovery** | User-reviewed, constraint-aware proposals over a versioned task hierarchy; validated updates/deferments/insertions, completed-task protection, and snapshot-based undo |
-| **Focus Companion** | An ADTI-inspired desktop companion with task-aware cues, simulated distraction alerts, and user-triggered recovery actions |
+| **Focus Companion** | A desktop companion inspired by ADTI’s 16 attention styles, with task-aware cues, simulated distraction alerts, and user-triggered recovery actions |
 | **Classification Rules** | Edit which apps and domains count as focus or distraction from the Settings panel |
 | **Quick Notes** | Persistent scratchpad beside the task canvas |
 | **Calendar View** | Schedule tasks and browse history by date |
-| **ADTI Attention Styles** | Original four-dimensional assessment with 16 persona outcomes that inform companion characters and interaction design |
 
 ## Screenshots
 
@@ -209,6 +211,7 @@ When a plan becomes infeasible, FocusTrail generates incremental adjustments to 
 git clone https://github.com/lalalastella/FocusTrail.git
 cd FocusTrail
 npm install
+cp .env.example .env
 ```
 
 ### 2. Set up Gemma inference
@@ -228,18 +231,19 @@ Get a free API key from [aistudio.google.com](https://aistudio.google.com) and s
 
 **Option C — Local Transformers (requires ~10 GB RAM):**
 
+Uncomment `HF_TOKEN` in `.env` and set it to your Hugging Face token. The Bash subshell below exports the configuration for the Python downloader.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-npm run download:gemma   # requires HF_TOKEN in .env
+(
+  set -a
+  source .env && npm run download:gemma
+)
 ```
 
 ### 3. Configure environment
-
-```bash
-cp .env.example .env
-```
 
 Open `.env` and configure your inference path:
 
