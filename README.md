@@ -6,7 +6,7 @@
 
 Break any task into steps → monitor real-time desktop activity with context-sensitive Gemma 4 classification → recover when plans change.
 
-**[Live Web Demo ↗](https://focus-trail.vercel.app/) · [ADTI Assessment ↓](#design-motivation--adti)**
+**[Live Web Demo ↗](https://focus-trail.vercel.app/) · [ADTI Assessment ↓](#design-motivation--adti) · [Quick Start ↓](#quick-start)**
 
 ![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=white&style=flat-square)
 ![Vite](https://img.shields.io/badge/Vite-7.3-646CFF?logo=vite&logoColor=white&style=flat-square)
@@ -48,6 +48,46 @@ Inspired by executive functioning challenges commonly associated with ADHD, Focu
 | **Quick Notes** | Persistent scratchpad beside the task canvas |
 | **Calendar View** | Schedule tasks and browse history by date |
 | **ADTI Attention Styles** | Original four-dimensional assessment with 16 persona outcomes that inform companion characters and interaction design |
+
+## Screenshots
+
+**Home**
+<p align="center">
+  <img src="public/screenshots/home-main.png" width="760" alt="FocusTrail homepage with four ADTI character companions and multimodal task composer"/>
+  <br/><sub>Start from one goal, a document, screenshot, or handwritten photo, with ADTI-inspired attention-style companions.</sub>
+</p>
+
+**Local Gemma Task Breakdown**
+<p align="center">
+  <img src="public/screenshots/breakdown-main.png" width="760" alt="FocusTrail task breakdown into three actionable steps"/>
+  <br/><sub>Turn a broad goal into three actionable steps, then focus or break down any step again.</sub>
+</p>
+
+**Focus Mode**
+<p align="center">
+  <img src="public/screenshots/focus.png" width="760" alt="Hyper Focus Mode with timer and four task execution controls"/>
+  <br/><sub>Single-task execution with timer, recursive breakdown, regeneration, recovery entry, and completion tracking.</sub>
+</p>
+
+**Activity Monitor & Focus Companion**
+<p align="center">
+  <img src="public/screenshots/monitor.png" width="149" alt="Local desktop monitor showing activity events"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/felr-companion.png" width="597" alt="Focus Companion showing a simulated alert with Return now and Create recovery plan actions"/>
+  <br/><sub>Activity timeline (left) · Focus Companion featuring FELR (Turning Kite), one of 16 ADTI characters (right).</sub>
+</p>
+
+**Adaptive Recovery — Constraint-Aware Replanning**
+<p align="center">
+  <img src="public/screenshots/adaptive-recovery.png" width="760" alt="Recovery constraints at left and validated recovery proposal at right"/>
+  <br/><sub>Provide a disruption, available time, deadline, and must-keep tasks (left); review feasibility, bounded task adjustments, and the next step before applying changes (right). Shown with deterministic local rules.</sub>
+</p>
+
+**Statistics & Rewards**
+<p align="center">
+  <img src="public/screenshots/stats.png" width="279" alt="Daily focus analytics and streaks"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/rewards.png" width="467" alt="Reward milestones tied to the weighted focus score"/>
+  <br/><sub>Focus time, sessions and streaks (left) · Reward progress and upcoming milestones (right).</sub>
+</p>
+
+---
 
 ## How FocusTrail works
 
@@ -131,67 +171,15 @@ flowchart LR
     class LOCAL,JSON data;
 ```
 
-### Screenshots
+## Adaptive Recovery Engine
 
-**Home**
-<p align="center">
-  <img src="public/screenshots/home-main.png" width="760" alt="FocusTrail homepage with four ADTI character companions and multimodal task composer"/>
-  <br/><sub>Start from one goal, a document, screenshot, or handwritten photo, with ADTI-inspired attention-style companions.</sub>
-</p>
+FocusTrail represents tasks as a versioned hierarchy. When you request a new plan, the engine proposes up to five changes based on available time, deadlines, and tasks you mark as essential. It checks the plan version and protects completed tasks before applying changes you approve. A snapshot lets you undo the update. If model inference fails, deterministic rules generate the proposal.
 
-**Local Gemma Task Breakdown**
-<p align="center">
-  <img src="public/screenshots/breakdown-main.png" width="760" alt="FocusTrail task breakdown into three actionable steps"/>
-  <br/><sub>Turn a broad goal into three actionable steps, then focus or break down any step again.</sub>
-</p>
-
-**Focus Mode**
-<p align="center">
-  <img src="public/screenshots/focus.png" width="760" alt="Hyper Focus Mode with timer and four task execution controls"/>
-  <br/><sub>Single-task execution with timer, recursive breakdown, regeneration, recovery entry, and completion tracking.</sub>
-</p>
-
-**Activity Monitor & Focus Companion**
-<p align="center">
-  <img src="public/screenshots/monitor.png" width="149" alt="Local desktop monitor showing activity events"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/felr-companion.png" width="597" alt="Focus Companion showing a simulated alert with Return now and Create recovery plan actions"/>
-  <br/><sub>Activity timeline (left) · Focus Companion featuring FELR (Turning Kite), one of 16 ADTI characters (right).</sub>
-</p>
-
-**Adaptive Recovery — Constraint-Aware Replanning**
-<p align="center">
-  <img src="public/screenshots/adaptive-recovery.png" width="760" alt="Recovery constraints at left and validated recovery proposal at right"/>
-  <br/><sub>Provide a disruption, available time, deadline, and must-keep tasks (left); review feasibility, bounded task adjustments, and the next step before applying changes (right). Shown with deterministic local rules.</sub>
-</p>
-
-**Statistics & Rewards**
-<p align="center">
-  <img src="public/screenshots/stats.png" width="279" alt="Daily focus analytics and streaks"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/rewards.png" width="467" alt="Reward milestones tied to the weighted focus score"/>
-  <br/><sub>Focus time, sessions and streaks (left) · Reward progress and upcoming milestones (right).</sub>
-</p>
+[Implementation](server/replan.js) · [Tests](tests/replan.test.js)
 
 ---
 
-## Adaptive Recovery — Implementation & Tests
-
-The recovery engine constructs a **versioned task hierarchy snapshot** with the active task, delay, available time, optional deadline, and must-keep task IDs. Its Gemma-assisted or deterministic fallback path returns a **bounded proposal**, not an automatic state mutation.
-
-- **Structured operations:** `update`, `defer`, and `insert`; proposals contain at most five changes.
-- **Proposal validation:** allowed operations/patches, target IDs, plan version, completed-task protection, and eligible next-step checks.
-- **Constraint handling:** must-keep tasks cannot be deferred, and remaining minutes/feasibility are recalculated from proposed changes rather than trusted from model output.
-- **User-controlled state transitions:** proposals are reviewed before application; accepted changes increment `planVersion` and save a pre-change snapshot in local recovery history for undo.
-- **Graceful degradation:** deterministic shortening or deferral provides usable recovery when inference is unavailable or fails.
-
-Run the existing Node test suite covering versioned contexts, nested updates, stale/invalid proposals, completed-task protection, must-keep constraints and feasibility:
-
-```bash
-npm run test:replan
-```
-
-[Recovery engine](server/replan.js) · [Client-side validation and undo](src/utils/replan.js) · [Automated tests](tests/replan.test.js)
-
----
-
-## Quick start
+## Quick Start
 
 ### Prerequisites
 
