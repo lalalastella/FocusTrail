@@ -21,7 +21,7 @@ Break any task into steps → monitor real-time desktop activity with context-se
 
 ---
 
-> **Web demo** · Try task breakdown, Focus Mode and adaptive recovery in your browser. FELR alerts are simulated. Live desktop monitoring requires the local macOS or Windows agent.
+> **Web demo** · Try task breakdown, Focus Mode and adaptive recovery in your browser. Focus Companion alerts are simulated. Live desktop monitoring requires the local macOS or Windows agent.
 
 ## Design Motivation & ADTI
 
@@ -41,7 +41,7 @@ Inspired by executive functioning challenges commonly associated with ADHD, Focu
 | **PrivacySurface Badge** | Live display of inference provider, cloud-call counter, and local/private status. Local rules check app names, domains and window-title keywords before activity classification |
 | **Live Stats** | Focus minutes, distraction time, streaks, and peak hours — React listens for `stats.updated` over Server-Sent Events (SSE) at `/api/monitor/stream` |
 | **Adaptive Recovery** | User-reviewed, constraint-aware proposals over a versioned task hierarchy; validated updates/deferments/insertions, completed-task protection, and snapshot-based undo |
-| **FELR Focus Companion** | A draggable Turning Kite companion prototype shows task-aware cues, simulated distraction alerts, and explicit return/recovery actions without covering the task canvas |
+| **Focus Companion** | A draggable, ADTI-inspired companion prototype shows task-aware cues, simulated distraction alerts, and explicit return/recovery actions without covering the task canvas |
 | **Classification Rules** | Edit which apps and domains count as focus or distraction from the Settings panel |
 | **Quick Notes** | Persistent scratchpad beside the task canvas |
 | **Calendar View** | Schedule tasks and browse history by date |
@@ -56,7 +56,7 @@ flowchart LR
     subgraph UI["FocusTrail Experience"]
         VALIDATE["Proposal Validation<br/>Version · completed-task guards"]
         WEB["React Web App<br/>Task Canvas · Focus Mode"]
-        FELR["FELR Focus Companion<br/>Context cues · Recovery actions"]
+        COMPANION["Focus Companion<br/>Context cues · Recovery actions"]
         STATS["Live Stats<br/>Focus time · Streaks · Peak hours"]
     end
 
@@ -104,8 +104,8 @@ flowchart LR
 
     SSE --> WEB
     SSE --> STATS
-    WEB -.->|"Companion prototype cues"| FELR
-    FELR -->|"User selects recovery"| RECOVERY
+    WEB -.->|"Companion prototype cues"| COMPANION
+    COMPANION -->|"User selects recovery"| RECOVERY
     WEB -->|"My plan changed"| RECOVERY
     RECOVERY --> AI
     RECOVERY --> VALIDATE
@@ -122,7 +122,7 @@ flowchart LR
     classDef data fill:#fefce8,stroke:#ca8a04,color:#422006;
 
     class U user;
-    class WEB,FELR,STATS,VALIDATE experience;
+    class WEB,COMPANION,STATS,VALIDATE experience;
     class API,PRIVACY,SENTINEL,RECOVERY,SSE core;
     class OLLAMA,TRANSFORMERS,CLOUD,RULES ai;
     class MAC,WIN,CONTEXT desktop;
@@ -149,11 +149,10 @@ flowchart LR
   <br/><sub>Single-task execution with timer, recursive breakdown, regeneration, recovery entry, and completion tracking.</sub>
 </p>
 
-**Activity Monitor & FELR Companion**
+**Activity Monitor & Focus Companion**
 <p align="center">
-  <img src="public/screenshots/monitor.png" width="205" alt="Local desktop monitor showing activity events"/>
-  <img src="public/screenshots/felr-companion.png" width="540" alt="FELR Turning Kite showing a simulated distraction alert during a focus session"/>
-  <br/><sub>The macOS or Windows agent supplies live activity (left). FELR simulates an interruption and offers a way back to the task (right).</sub>
+  <img src="public/screenshots/monitor.png" width="149" alt="Local desktop monitor showing activity events"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/felr-companion.png" width="597" alt="FELR Turning Kite showing a simulated distraction alert during a focus session"/>
+  <br/><sub>Activity timeline (left) · FELR (Turning Kite), an ADTI character, offers to resume or replan after a simulated distraction (right).</sub>
 </p>
 
 **Adaptive Recovery — Constraint-Aware Replanning**
@@ -164,9 +163,8 @@ flowchart LR
 
 **Statistics & Rewards**
 <p align="center">
-  <img src="public/screenshots/stats.png" width="374" alt="Daily focus analytics and streaks"/>
-  <img src="public/screenshots/rewards.png" width="374" alt="Reward milestones tied to the weighted focus score"/>
-  <br/><sub>Measured focus time, distractions and streaks (left) · Reward progression and longer-term feedback (right).</sub>
+  <img src="public/screenshots/stats.png" width="279" alt="Daily focus analytics and streaks"/>&nbsp;&nbsp;&nbsp;<img src="public/screenshots/rewards.png" width="467" alt="Reward milestones tied to the weighted focus score"/>
+  <br/><sub>Focus time, sessions and streaks (left) · Reward progress and upcoming milestones (right).</sub>
 </p>
 
 ---
@@ -315,7 +313,7 @@ because a public browser cannot read activity from other applications.
 | Task decomposition, focus timer, notes, recovery | Available; cloud-backed when configured, otherwise browser fallback | Available with local or configured inference and rules |
 | Real-time OS activity capture and classification | **Not available** | Opt-in macOS/Windows agent required |
 | Monitoring SSE and desktop-linked stats updates | **Not available in serverless demo** | Persistent local Express backend |
-| FELR distraction cues | Simulated prototype | Simulated prototype |
+| Focus Companion distraction cues | Simulated prototype | Simulated prototype |
 
 The hosted recovery demo can generate **deterministic** proposals; its output does not by itself demonstrate live Gemma 4 inference.
 
